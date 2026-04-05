@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.chms.child_health_system.mapper.NoticeMapper">
+
+    <resultMap id="NoticeResultMap" type="com.chms.child_health_system.entity.Notice">
+        <id property="id" column="id"/>
+        <result property="title" column="title"/>
+        <result property="content" column="content"/>
+        <result property="publisherId" column="publisher_id"/>
+        <result property="status" column="status"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <resultMap id="NoticeVOResultMap" type="com.chms.child_health_system.entity.NoticeVO">
+        <id property="id" column="id"/>
+        <result property="title" column="title"/>
+        <result property="content" column="content"/>
+        <result property="publisherId" column="publisher_id"/>
+        <result property="publisherName" column="publisher_name"/>
+        <result property="status" column="status"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+
+    <insert id="insert"
+            parameterType="com.chms.child_health_system.entity.Notice"
+            useGeneratedKeys="true"
+            keyProperty="id">
+        INSERT INTO notice
+            (title, content, publisher_id, status)
+        VALUES
+            (#{title}, #{content}, #{publisherId}, #{status})
+    </insert>
+
+    <select id="findAll" resultMap="NoticeVOResultMap">
+        SELECT
+        n.id,
+        n.title,
+        n.content,
+        n.publisher_id,
+        u.real_name AS publisher_name,
+        n.status,
+        n.created_at
+        FROM notice n
+        LEFT JOIN users u ON n.publisher_id = u.id
+        <where>
+            <if test="title != null and title != ''">
+                and n.title like concat('%', #{title}, '%')
+            </if>
+        </where>
+        ORDER BY n.created_at DESC
+    </select>
+
+    <select id="findById" resultMap="NoticeResultMap">
+        SELECT
+            id,
+            title,
+            content,
+            publisher_id,
+            status,
+            created_at,
+            updated_at
+        FROM notice
+        WHERE id = #{id}
+    </select>
+
+    <update id="update" parameterType="com.chms.child_health_system.entity.Notice">
+        UPDATE notice
+        SET title = #{title},
+            content = #{content},
+            updated_at = now()
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE notice
+        SET status = #{status}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM notice
+        WHERE id = #{id}
+    </delete>
+
+</mapper>

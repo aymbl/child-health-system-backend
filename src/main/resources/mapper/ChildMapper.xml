@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.chms.child_health_system.mapper.ChildMapper">
+
+    <select id="selectAll" resultType="com.chms.child_health_system.vo.ChildListVO">
+        select
+        c.id,
+        c.name,
+        c.gender,
+        c.birth_date,
+        c.parent_id,
+        u.real_name as parent_name,
+        u.phone,
+        c.blood_type,
+        c.allergy_history,
+        c.birth_height,
+        c.birth_weight,
+        c.remark,
+        c.created_at,
+        c.updated_at
+        from children c
+        left join users u on c.parent_id = u.id
+        <where>
+            <if test="name != null and name != ''">
+                and c.name like concat('%', #{name}, '%')
+            </if>
+            <if test="gender != null and gender != ''">
+                and c.gender = #{gender}
+            </if>
+        </where>
+        order by c.id desc
+    </select>
+
+    <select id="selectById" resultType="com.chms.child_health_system.entity.Child">
+        select id,
+               name,
+               gender,
+               birth_date,
+               parent_id,
+               blood_type,
+               allergy_history,
+               birth_height,
+               birth_weight,
+               remark,
+               created_at,
+               updated_at
+        from children
+        where id = #{id}
+    </select>
+
+    <select id="selectByParentId" resultType="com.chms.child_health_system.entity.Child">
+        select id,
+               name,
+               gender,
+               birth_date,
+               parent_id,
+               blood_type,
+               allergy_history,
+               birth_height,
+               birth_weight,
+               remark,
+               created_at,
+               updated_at
+        from children
+        where parent_id = #{parentId}
+        order by id desc
+    </select>
+
+    <insert id="insert"
+            parameterType="com.chms.child_health_system.entity.Child"
+            useGeneratedKeys="true"
+            keyProperty="id">
+        insert into children(name, gender, birth_date, parent_id, blood_type, allergy_history, birth_height, birth_weight, remark)
+        values(#{name}, #{gender}, #{birthDate}, #{parentId}, #{bloodType}, #{allergyHistory}, #{birthHeight}, #{birthWeight}, #{remark})
+    </insert>
+
+    <update id="updateById" parameterType="com.chms.child_health_system.entity.Child">
+        update children
+        set name = #{name},
+            gender = #{gender},
+            birth_date = #{birthDate},
+            parent_id = #{parentId},
+            blood_type = #{bloodType},
+            allergy_history = #{allergyHistory},
+            birth_height = #{birthHeight},
+            birth_weight = #{birthWeight},
+            remark = #{remark}
+        where id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        delete from children
+        where id = #{id}
+    </delete>
+
+</mapper>

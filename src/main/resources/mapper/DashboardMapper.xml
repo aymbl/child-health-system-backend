@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.chms.child_health_system.mapper.DashboardMapper">
+
+    <select id="countChildren" resultType="java.lang.Integer">
+        select count(*)
+        from children
+    </select>
+
+    <select id="countTodayAppointments" resultType="java.lang.Integer">
+        select count(*)
+        from appointments
+        where date(appointment_time) = curdate()
+    </select>
+
+    <select id="countCheckRecords" resultType="java.lang.Integer">
+        select count(*)
+        from check_record
+    </select>
+
+    <select id="selectRecentAppointments" resultType="java.util.HashMap">
+        select
+            a.id,
+            c.name as childName,
+            d.real_name as doctorName,
+            a.appointment_time as appointmentTime,
+            a.status
+        from appointments a
+                 left join children c on a.child_id = c.id
+                 left join users d on a.doctor_id = d.id
+        order by a.appointment_time desc
+            limit 5
+    </select>
+
+    <select id="selectLatestNotices" resultType="java.util.HashMap">
+        select
+            id,
+            title,
+            created_at as createdAt
+        from notice
+        order by created_at desc
+            limit 5
+    </select>
+
+</mapper>

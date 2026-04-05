@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.chms.child_health_system.mapper.CheckRecordMapper">
+
+    <resultMap id="CheckRecordResultMap" type="com.chms.child_health_system.entity.CheckRecord">
+        <id property="id" column="id"/>
+        <result property="childId" column="child_id"/>
+        <result property="doctorId" column="doctor_id"/>
+        <result property="checkDate" column="check_date"/>
+        <result property="height" column="height"/>
+        <result property="weight" column="weight"/>
+        <result property="temperature" column="temperature"/>
+        <result property="heartRate" column="heart_rate"/>
+        <result property="bloodPressure" column="blood_pressure"/>
+        <result property="result" column="result"/>
+        <result property="suggestion" column="suggestion"/>
+        <result property="remark" column="remark"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <resultMap id="CheckRecordVOResultMap" type="com.chms.child_health_system.entity.CheckRecordVO">
+        <id property="id" column="id"/>
+        <result property="childId" column="child_id"/>
+        <result property="childName" column="child_name"/>
+        <result property="doctorId" column="doctor_id"/>
+        <result property="doctorName" column="doctor_name"/>
+        <result property="checkDate" column="check_date"/>
+        <result property="height" column="height"/>
+        <result property="weight" column="weight"/>
+        <result property="temperature" column="temperature"/>
+        <result property="heartRate" column="heart_rate"/>
+        <result property="bloodPressure" column="blood_pressure"/>
+        <result property="result" column="result"/>
+        <result property="suggestion" column="suggestion"/>
+        <result property="remark" column="remark"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+
+    <insert id="insert"
+            parameterType="com.chms.child_health_system.entity.CheckRecord"
+            useGeneratedKeys="true"
+            keyProperty="id">
+        INSERT INTO check_record
+        (child_id, doctor_id, check_date, height, weight, temperature, heart_rate, blood_pressure, result, suggestion, remark)
+        VALUES
+            (#{childId}, #{doctorId}, #{checkDate}, #{height}, #{weight}, #{temperature}, #{heartRate}, #{bloodPressure}, #{result}, #{suggestion}, #{remark})
+    </insert>
+
+    <select id="findAll" resultMap="CheckRecordVOResultMap">
+        SELECT
+            cr.id,
+            cr.child_id,
+            c.name AS child_name,
+            cr.doctor_id,
+            u.real_name AS doctor_name,
+            cr.check_date,
+            cr.height,
+            cr.weight,
+            cr.temperature,
+            cr.heart_rate,
+            cr.blood_pressure,
+            cr.result,
+            cr.suggestion,
+            cr.remark,
+            cr.created_at
+        FROM check_record cr
+                 LEFT JOIN children c ON cr.child_id = c.id
+                 LEFT JOIN users u ON cr.doctor_id = u.id
+        ORDER BY cr.created_at DESC
+    </select>
+
+    <select id="findByChildId" resultMap="CheckRecordVOResultMap">
+        SELECT
+            cr.id,
+            cr.child_id,
+            c.name AS child_name,
+            cr.doctor_id,
+            u.real_name AS doctor_name,
+            cr.check_date,
+            cr.height,
+            cr.weight,
+            cr.temperature,
+            cr.heart_rate,
+            cr.blood_pressure,
+            cr.result,
+            cr.suggestion,
+            cr.remark,
+            cr.created_at
+        FROM check_record cr
+                 LEFT JOIN children c ON cr.child_id = c.id
+                 LEFT JOIN users u ON cr.doctor_id = u.id
+        WHERE cr.child_id = #{childId}
+        ORDER BY cr.created_at DESC
+    </select>
+
+    <select id="findByDoctorId" resultMap="CheckRecordVOResultMap">
+        SELECT
+            cr.id,
+            cr.child_id,
+            c.name AS child_name,
+            cr.doctor_id,
+            u.real_name AS doctor_name,
+            cr.check_date,
+            cr.height,
+            cr.weight,
+            cr.temperature,
+            cr.heart_rate,
+            cr.blood_pressure,
+            cr.result,
+            cr.suggestion,
+            cr.remark,
+            cr.created_at
+        FROM check_record cr
+                 LEFT JOIN children c ON cr.child_id = c.id
+                 LEFT JOIN users u ON cr.doctor_id = u.id
+        WHERE cr.doctor_id = #{doctorId}
+        ORDER BY cr.created_at DESC
+    </select>
+
+    <select id="findById" resultMap="CheckRecordResultMap">
+        SELECT
+            id,
+            child_id,
+            doctor_id,
+            check_date,
+            height,
+            weight,
+            temperature,
+            heart_rate,
+            blood_pressure,
+            result,
+            suggestion,
+            remark,
+            created_at,
+            updated_at
+        FROM check_record
+        WHERE id = #{id}
+    </select>
+
+    <update id="update" parameterType="com.chms.child_health_system.entity.CheckRecord">
+        UPDATE check_record
+        SET child_id = #{childId},
+            doctor_id = #{doctorId},
+            check_date = #{checkDate},
+            height = #{height},
+            weight = #{weight},
+            temperature = #{temperature},
+            heart_rate = #{heartRate},
+            blood_pressure = #{bloodPressure},
+            result = #{result},
+            suggestion = #{suggestion},
+            remark = #{remark}
+        WHERE id = #{id}
+    </update>
+
+    <select id="getCheckRecordsByParentId" resultType="com.chms.child_health_system.entity.CheckRecordVO">
+        select
+            cr.id,
+            cr.child_id as childId,
+            c.name as childName,
+            cr.doctor_id as doctorId,
+            u.real_name as doctorName,
+            cr.check_date as checkDate,
+            cr.height,
+            cr.weight,
+            cr.temperature,
+            cr.heart_rate as heartRate,
+            cr.blood_pressure as bloodPressure,
+            cr.result,
+            cr.suggestion,
+            cr.remark,
+            cr.created_at as createdAt
+        from check_record cr
+                 left join children c on cr.child_id = c.id
+                 left join users u on cr.doctor_id = u.id
+        where c.parent_id = #{parentId}
+        order by cr.check_date desc
+    </select>
+
+    <delete id="deleteById">
+        DELETE FROM check_record
+        WHERE id = #{id}
+    </delete>
+
+</mapper>

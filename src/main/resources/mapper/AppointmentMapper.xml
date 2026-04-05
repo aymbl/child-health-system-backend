@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.chms.child_health_system.mapper.AppointmentMapper">
+
+    <resultMap id="AppointmentResultMap" type="com.chms.child_health_system.entity.Appointment">
+        <id property="id" column="id"/>
+        <result property="parentId" column="parent_id"/>
+        <result property="childId" column="child_id"/>
+        <result property="doctorId" column="doctor_id"/>
+        <result property="appointmentTime" column="appointment_time"/>
+        <result property="status" column="status"/>
+        <result property="remark" column="remark"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <resultMap id="AppointmentVOResultMap" type="com.chms.child_health_system.entity.AppointmentVO">
+        <id property="id" column="id"/>
+        <result property="parentId" column="parent_id"/>
+        <result property="parentName" column="parent_name"/>
+        <result property="childId" column="child_id"/>
+        <result property="childName" column="child_name"/>
+        <result property="doctorId" column="doctor_id"/>
+        <result property="doctorName" column="doctor_name"/>
+        <result property="appointmentTime" column="appointment_time"/>
+        <result property="status" column="status"/>
+        <result property="remark" column="remark"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+
+    <insert id="insert"
+            parameterType="com.chms.child_health_system.entity.Appointment"
+            useGeneratedKeys="true"
+            keyProperty="id">
+        INSERT INTO appointments
+            (parent_id, child_id, doctor_id, appointment_time, status, remark)
+        VALUES
+            (#{parentId}, #{childId}, #{doctorId}, #{appointmentTime}, #{status}, #{remark})
+    </insert>
+
+    <select id="findAll" resultMap="AppointmentVOResultMap">
+        SELECT
+        id,
+        parent_id,
+        child_id,
+        doctor_id,
+        appointment_time,
+        status,
+        remark,
+        created_at
+        FROM appointments
+        <where>
+            <if test="parentId != null">
+                and parent_id = #{parentId}
+            </if>
+            <if test="childId != null">
+                and child_id = #{childId}
+            </if>
+            <if test="status != null and status != ''">
+                and status = #{status}
+            </if>
+        </where>
+        ORDER BY appointment_time DESC
+    </select>
+
+    <select id="findByParentId" resultMap="AppointmentVOResultMap">
+        SELECT
+            a.id,
+            a.parent_id,
+            p.real_name AS parent_name,
+            a.child_id,
+            c.name AS child_name,
+            a.doctor_id,
+            d.real_name AS doctor_name,
+            a.appointment_time,
+            a.status,
+            a.remark,
+            a.created_at
+        FROM appointments a
+                 LEFT JOIN users p ON a.parent_id = p.id
+                 LEFT JOIN children c ON a.child_id = c.id
+                 LEFT JOIN users d ON a.doctor_id = d.id
+        WHERE a.parent_id = #{parentId}
+        ORDER BY a.created_at DESC
+    </select>
+
+    <select id="findByDoctorId" resultMap="AppointmentVOResultMap">
+        SELECT
+            a.id,
+            a.parent_id,
+            p.real_name AS parent_name,
+            a.child_id,
+            c.name AS child_name,
+            a.doctor_id,
+            d.real_name AS doctor_name,
+            a.appointment_time,
+            a.status,
+            a.remark,
+            a.created_at
+        FROM appointments a
+                 LEFT JOIN users p ON a.parent_id = p.id
+                 LEFT JOIN children c ON a.child_id = c.id
+                 LEFT JOIN users d ON a.doctor_id = d.id
+        WHERE a.doctor_id = #{doctorId}
+        ORDER BY a.created_at DESC
+    </select>
+
+    <select id="findById" resultMap="AppointmentResultMap">
+        SELECT
+            id,
+            parent_id,
+            child_id,
+            doctor_id,
+            appointment_time,
+            status,
+            remark,
+            created_at,
+            updated_at
+        FROM appointments
+        WHERE id = #{id}
+    </select>
+
+    <update id="update" parameterType="com.chms.child_health_system.entity.Appointment">
+        UPDATE appointments
+        SET
+            parent_id = #{parentId},
+            child_id = #{childId},
+            doctor_id = #{doctorId},
+            appointment_time = #{appointmentTime},
+            status = #{status},
+            remark = #{remark}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM appointments
+        WHERE id = #{id}
+    </delete>
+
+</mapper>
