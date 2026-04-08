@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.chms.child_health_system.mapper.GrowthRecordMapper">
+
+    <resultMap id="GrowthRecordResultMap" type="com.chms.child_health_system.entity.GrowthRecord">
+        <id property="id" column="id"/>
+        <result property="childId" column="child_id"/>
+        <result property="doctorId" column="doctor_id"/>
+        <result property="recordDate" column="record_date"/>
+        <result property="height" column="height"/>
+        <result property="weight" column="weight"/>
+        <result property="remark" column="remark"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, child_id, doctor_id, record_date, height, weight, remark, created_at, updated_at
+    </sql>
+
+    <select id="selectList" resultMap="GrowthRecordResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM growth_record
+        <where>
+            <if test="childId != null">
+                AND child_id = #{childId}
+            </if>
+            <if test="doctorId != null">
+                AND doctor_id = #{doctorId}
+            </if>
+            <if test="recordDate != null and recordDate != ''">
+                AND record_date = #{recordDate}
+            </if>
+        </where>
+        ORDER BY record_date DESC, id DESC
+    </select>
+
+    <select id="selectById" resultMap="GrowthRecordResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM growth_record
+        WHERE id = #{id}
+    </select>
+
+    <select id="selectByChildId" resultMap="GrowthRecordResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM growth_record
+        WHERE child_id = #{childId}
+        ORDER BY record_date DESC, id DESC
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO growth_record (
+            child_id,
+            doctor_id,
+            record_date,
+            height,
+            weight,
+            remark
+        )
+        VALUES (
+                   #{childId},
+                   #{doctorId},
+                   #{recordDate},
+                   #{height},
+                   #{weight},
+                   #{remark}
+               )
+    </insert>
+
+    <update id="update">
+        UPDATE growth_record
+        <set>
+            <if test="childId != null">child_id = #{childId},</if>
+            <if test="doctorId != null">doctor_id = #{doctorId},</if>
+            <if test="recordDate != null">record_date = #{recordDate},</if>
+            <if test="height != null">height = #{height},</if>
+            <if test="weight != null">weight = #{weight},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            updated_at = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM growth_record WHERE id = #{id}
+    </delete>
+
+</mapper>

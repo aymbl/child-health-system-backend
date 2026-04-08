@@ -27,6 +27,12 @@ public class NoticeController {
         if (notice.getStatus() == null) {
             notice.setStatus(1);
         }
+        if (notice.getCategory() == null || notice.getCategory().trim().isEmpty()) {
+            notice.setCategory("系统通知");
+        }
+        if (notice.getIsTop() == null) {
+            notice.setIsTop(0);
+        }
 
         int rows = noticeService.addNotice(notice);
         return rows > 0 ? Result.success("通知添加成功") : Result.error("通知添加失败");
@@ -46,6 +52,13 @@ public class NoticeController {
 
     @PutMapping
     public Result updateNotice(@RequestBody Notice notice) {
+        if (notice.getCategory() == null || notice.getCategory().trim().isEmpty()) {
+            notice.setCategory("系统通知");
+        }
+        if (notice.getIsTop() == null) {
+            notice.setIsTop(0);
+        }
+
         int rows = noticeService.updateNotice(notice);
         return rows > 0 ? Result.success("通知修改成功") : Result.error("通知修改失败");
     }

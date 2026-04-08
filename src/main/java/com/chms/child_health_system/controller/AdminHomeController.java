@@ -11,13 +11,13 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/dashboard")
+@RequestMapping("/adminhome")
 @CrossOrigin
-public class DashboardController {
+public class AdminHomeController {
 
     private final DashboardService dashboardService;
 
-    public DashboardController(DashboardService dashboardService) {
+    public AdminHomeController(DashboardService dashboardService) {
         this.dashboardService = dashboardService;
     }
 

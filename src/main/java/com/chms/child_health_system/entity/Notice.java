@@ -10,6 +10,8 @@ public class Notice {
     private Integer status;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+    private String category;
+    private Integer isTop;
 
     public Integer getId() {
         return id;
@@ -65,5 +67,21 @@ public class Notice {
 
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public String getCategory() {
+        return category;
+    }
+
+    public void setCategory(String category) {
+        this.category = category;
+    }
+
+    public Integer getIsTop() {
+        return isTop;
+    }
+
+    public void setIsTop(Integer isTop) {
+        this.isTop = isTop;
     }
 }

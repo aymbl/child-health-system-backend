@@ -11,6 +11,8 @@
         <result property="content" column="content"/>
         <result property="publisherId" column="publisher_id"/>
         <result property="status" column="status"/>
+        <result property="category" column="category"/>
+        <result property="isTop" column="is_top"/>
         <result property="createdAt" column="created_at"/>
         <result property="updatedAt" column="updated_at"/>
     </resultMap>
@@ -22,6 +24,8 @@
         <result property="publisherId" column="publisher_id"/>
         <result property="publisherName" column="publisher_name"/>
         <result property="status" column="status"/>
+        <result property="category" column="category"/>
+        <result property="isTop" column="is_top"/>
         <result property="createdAt" column="created_at"/>
     </resultMap>
 
@@ -30,9 +34,9 @@
             useGeneratedKeys="true"
             keyProperty="id">
         INSERT INTO notice
-            (title, content, publisher_id, status)
+            (title, content, publisher_id, status, category, is_top)
         VALUES
-            (#{title}, #{content}, #{publisherId}, #{status})
+            (#{title}, #{content}, #{publisherId}, #{status}, #{category}, #{isTop})
     </insert>
 
     <select id="findAll" resultMap="NoticeVOResultMap">
@@ -43,6 +47,8 @@
         n.publisher_id,
         u.real_name AS publisher_name,
         n.status,
+        n.category,
+        n.is_top,
         n.created_at
         FROM notice n
         LEFT JOIN users u ON n.publisher_id = u.id
@@ -51,7 +57,7 @@
                 and n.title like concat('%', #{title}, '%')
             </if>
         </where>
-        ORDER BY n.created_at DESC
+        ORDER BY n.is_top DESC, n.created_at DESC
     </select>
 
     <select id="findById" resultMap="NoticeResultMap">
@@ -61,6 +67,8 @@
             content,
             publisher_id,
             status,
+            category,
+            is_top,
             created_at,
             updated_at
         FROM notice
@@ -71,6 +79,8 @@
         UPDATE notice
         SET title = #{title},
             content = #{content},
+            category = #{category},
+            is_top = #{isTop},
             updated_at = now()
         WHERE id = #{id}
     </update>

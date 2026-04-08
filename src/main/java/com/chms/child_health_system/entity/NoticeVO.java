@@ -10,6 +10,8 @@ public class NoticeVO {
     private String publisherName;
     private Integer status;
     private LocalDateTime createdAt;
+    private String category;
+    private Integer isTop;
 
     public Integer getId() {
         return id;
@@ -65,5 +67,21 @@ public class NoticeVO {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public String getCategory() {
+        return category;
+    }
+
+    public void setCategory(String category) {
+        this.category = category;
+    }
+
+    public Integer getIsTop() {
+        return isTop;
+    }
+
+    public void setIsTop(Integer isTop) {
+        this.isTop = isTop;
     }
 }

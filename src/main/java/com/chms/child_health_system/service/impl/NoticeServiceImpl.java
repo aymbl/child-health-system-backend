@@ -22,6 +22,12 @@ public class NoticeServiceImpl implements NoticeService {
         if (notice.getStatus() == null) {
             notice.setStatus(1);
         }
+        if (notice.getCategory() == null || notice.getCategory().trim().isEmpty()) {
+            notice.setCategory("系统通知");
+        }
+        if (notice.getIsTop() == null) {
+            notice.setIsTop(0);
+        }
         return noticeMapper.insert(notice);
     }
 

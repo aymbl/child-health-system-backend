@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.chms.child_health_system.mapper.VaccineReminderMapper">
+
+    <resultMap id="VaccineReminderResultMap" type="com.chms.child_health_system.entity.VaccineReminder">
+        <id property="id" column="id"/>
+        <result property="childId" column="child_id"/>
+        <result property="vaccineName" column="vaccine_name"/>
+        <result property="scheduledDate" column="scheduled_date"/>
+        <result property="reminderDate" column="reminder_date"/>
+        <result property="status" column="status"/>
+        <result property="vaccinatedDate" column="vaccinated_date"/>
+        <result property="remark" column="remark"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+        <result property="childName" column="child_name"/>
+        <result property="parentId" column="parent_id"/>
+    </resultMap>
+
+    <select id="selectList" resultMap="VaccineReminderResultMap">
+        SELECT
+        vr.id,
+        vr.child_id,
+        vr.vaccine_name,
+        vr.scheduled_date,
+        vr.reminder_date,
+        vr.status,
+        vr.vaccinated_date,
+        vr.remark,
+        vr.created_at,
+        vr.updated_at,
+        c.name AS child_name,
+        c.parent_id
+        FROM vaccine_reminder vr
+        LEFT JOIN children c ON vr.child_id = c.id
+        WHERE 1 = 1
+        <if test="childName != null and childName != ''">
+            AND c.name LIKE CONCAT('%', #{childName}, '%')
+        </if>
+        <if test="vaccineName != null and vaccineName != ''">
+            AND vr.vaccine_name LIKE CONCAT('%', #{vaccineName}, '%')
+        </if>
+        <if test="status != null and status != ''">
+            AND vr.status = #{status}
+        </if>
+        ORDER BY vr.scheduled_date ASC, vr.id DESC
+    </select>
+
+    <select id="selectByParentId" resultMap="VaccineReminderResultMap">
+        SELECT
+            vr.id,
+            vr.child_id,
+            vr.vaccine_name,
+            vr.scheduled_date,
+            vr.reminder_date,
+            vr.status,
+            vr.vaccinated_date,
+            vr.remark,
+            vr.created_at,
+            vr.updated_at,
+            c.name AS child_name,
+            c.parent_id
+        FROM vaccine_reminder vr
+                 LEFT JOIN children c ON vr.child_id = c.id
+        WHERE c.parent_id = #{parentId}
+        ORDER BY
+            CASE
+                WHEN vr.status = '待接种' THEN 1
+                WHEN vr.status = '已过期' THEN 2
+                WHEN vr.status = '已接种' THEN 3
+                ELSE 4
+                END,
+            vr.scheduled_date ASC,
+            vr.id DESC
+    </select>
+
+    <select id="selectById" resultMap="VaccineReminderResultMap">
+        SELECT
+            vr.id,
+            vr.child_id,
+            vr.vaccine_name,
+            vr.scheduled_date,
+            vr.reminder_date,
+            vr.status,
+            vr.vaccinated_date,
+            vr.remark,
+            vr.created_at,
+            vr.updated_at,
+            c.name AS child_name,
+            c.parent_id
+        FROM vaccine_reminder vr
+                 LEFT JOIN children c ON vr.child_id = c.id
+        WHERE vr.id = #{id}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO vaccine_reminder (
+            child_id,
+            vaccine_name,
+            scheduled_date,
+            reminder_date,
+            status,
+            vaccinated_date,
+            remark
+        )
+        VALUES (
+                   #{childId},
+                   #{vaccineName},
+                   #{scheduledDate},
+                   #{reminderDate},
+                   #{status},
+                   #{vaccinatedDate},
+                   #{remark}
+               )
+    </insert>
+
+    <update id="updateById">
+        UPDATE vaccine_reminder
+        SET
+            child_id = #{childId},
+            vaccine_name = #{vaccineName},
+            scheduled_date = #{scheduledDate},
+            reminder_date = #{reminderDate},
+            status = #{status},
+            vaccinated_date = #{vaccinatedDate},
+            remark = #{remark},
+            updated_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM vaccine_reminder
+        WHERE id = #{id}
+    </delete>
+
+    <update id="updateExpiredStatus">
+        UPDATE vaccine_reminder
+        SET
+            status = '已过期',
+            updated_at = NOW()
+        WHERE status = '待接种'
+          AND scheduled_date &lt; CURDATE()
+    </update>
+
+    <update id="completeByChildIdAndVaccineName">
+        UPDATE vaccine_reminder
+        SET
+            status = '已接种',
+            vaccinated_date = #{vaccinatedDate},
+            updated_at = NOW()
+        WHERE child_id = #{childId}
+          AND vaccine_name = #{vaccineName}
+          AND status != '已接种'
+    </update>
+</mapper>

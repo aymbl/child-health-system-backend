@@ -43,27 +43,33 @@
 
     <select id="findAll" resultMap="AppointmentVOResultMap">
         SELECT
-        id,
-        parent_id,
-        child_id,
-        doctor_id,
-        appointment_time,
-        status,
-        remark,
-        created_at
-        FROM appointments
+        a.id,
+        a.parent_id,
+        p.real_name AS parent_name,
+        a.child_id,
+        c.name AS child_name,
+        a.doctor_id,
+        d.real_name AS doctor_name,
+        a.appointment_time,
+        a.status,
+        a.remark,
+        a.created_at
+        FROM appointments a
+        LEFT JOIN users p ON a.parent_id = p.id
+        LEFT JOIN children c ON a.child_id = c.id
+        LEFT JOIN users d ON a.doctor_id = d.id
         <where>
             <if test="parentId != null">
-                and parent_id = #{parentId}
+                and a.parent_id = #{parentId}
             </if>
             <if test="childId != null">
-                and child_id = #{childId}
+                and a.child_id = #{childId}
             </if>
             <if test="status != null and status != ''">
-                and status = #{status}
+                and a.status = #{status}
             </if>
         </where>
-        ORDER BY appointment_time DESC
+        ORDER BY a.appointment_time DESC
     </select>
 
     <select id="findByParentId" resultMap="AppointmentVOResultMap">
@@ -132,6 +138,14 @@
             appointment_time = #{appointmentTime},
             status = #{status},
             remark = #{remark}
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE appointments
+        SET
+            status = #{status},
+            updated_at = NOW()
         WHERE id = #{id}
     </update>
 
