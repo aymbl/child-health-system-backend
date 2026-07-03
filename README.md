@@ -22,6 +22,17 @@
 
 ---
 
+## 🌟 项目特色
+
+- 前后端分离架构（Vue3 + Spring Boot）
+- 基于 JWT 实现登录认证与权限控制
+- Redis 缓存优化，提高数据访问效率
+- RESTful API 设计
+- MyBatis 持久层开发
+- 支持儿童健康档案、体检预约、疫苗提醒等核心业务
+
+---
+
 ## ✨ 功能模块
 
 - 用户登录认证（JWT）
@@ -48,3 +59,9 @@ src/
 ├── dto
 ├── config
 └── common
+
+🛠️ 运行环境
+JDK 17
+Maven 3.8+
+MySQL 8.0
+Redis
