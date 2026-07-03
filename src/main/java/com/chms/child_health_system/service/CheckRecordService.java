@@ -1,9 +1,9 @@
 package com.chms.child_health_system.service;
 
+import java.util.List;
+
 import com.chms.child_health_system.entity.CheckRecord;
 import com.chms.child_health_system.entity.CheckRecordVO;
-
-import java.util.List;
 
 public interface CheckRecordService {
 
@@ -22,4 +22,6 @@ public interface CheckRecordService {
     int updateCheckRecord(CheckRecord checkRecord);
 
     int deleteById(Integer id);
+
+    int applyCheckRecord(CheckRecord checkRecord);
 }

@@ -4,8 +4,8 @@ import com.chms.child_health_system.entity.VaccinationRecord;
 import com.chms.child_health_system.mapper.VaccinationRecordMapper;
 import com.chms.child_health_system.service.VaccinationRecordService;
 import com.chms.child_health_system.service.VaccineReminderService;
-import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 
@@ -41,38 +41,14 @@ public class VaccinationRecordServiceImpl implements VaccinationRecordService {
     @Override
     public boolean add(VaccinationRecord vaccinationRecord) {
         boolean flag = vaccinationRecordMapper.insert(vaccinationRecord) > 0;
-
-        if (flag
-                && "已接种".equals(vaccinationRecord.getStatus())
-                && vaccinationRecord.getChildId() != null
-                && vaccinationRecord.getVaccineName() != null
-                && vaccinationRecord.getVaccinationDate() != null) {
-            vaccineReminderService.completeReminder(
-                    vaccinationRecord.getChildId(),
-                    vaccinationRecord.getVaccineName(),
-                    vaccinationRecord.getVaccinationDate()
-            );
-        }
-
+        syncReminderIfCompleted(flag, vaccinationRecord);
         return flag;
     }
 
     @Override
     public boolean update(VaccinationRecord vaccinationRecord) {
         boolean flag = vaccinationRecordMapper.updateById(vaccinationRecord) > 0;
-
-        if (flag
-                && "已接种".equals(vaccinationRecord.getStatus())
-                && vaccinationRecord.getChildId() != null
-                && vaccinationRecord.getVaccineName() != null
-                && vaccinationRecord.getVaccinationDate() != null) {
-            vaccineReminderService.completeReminder(
-                    vaccinationRecord.getChildId(),
-                    vaccinationRecord.getVaccineName(),
-                    vaccinationRecord.getVaccinationDate()
-            );
-        }
-
+        syncReminderIfCompleted(flag, vaccinationRecord);
         return flag;
     }
 
@@ -80,4 +56,19 @@ public class VaccinationRecordServiceImpl implements VaccinationRecordService {
     public boolean delete(Integer id) {
         return vaccinationRecordMapper.deleteById(id) > 0;
     }
+
+    private void syncReminderIfCompleted(boolean saved, VaccinationRecord record) {
+        if (saved
+                && "已接种".equals(record.getStatus())
+                && record.getChildId() != null
+                && record.getVaccineName() != null
+                && record.getVaccinationDate() != null) {
+            vaccineReminderService.completeReminder(
+                    record.getChildId(),
+                    record.getVaccineName(),
+                    record.getVaccinationDate()
+            );
+        }
+    }
+
 }

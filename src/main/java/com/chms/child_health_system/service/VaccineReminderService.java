@@ -11,6 +11,8 @@ public interface VaccineReminderService {
 
     List<VaccineReminder> listByParentId(Integer parentId);
 
+    List<VaccineReminder> listByDoctorId(Integer doctorId);
+
     VaccineReminder getById(Integer id);
 
     boolean add(VaccineReminder vaccineReminder);
@@ -21,6 +23,7 @@ public interface VaccineReminderService {
 
     void refreshExpiredStatus();
 
-    // 接种记录联动
     void completeReminder(Integer childId, String vaccineName, Date vaccinatedDate);
+
+    int applyVaccineReminder(VaccineReminder vaccineReminder);
 }

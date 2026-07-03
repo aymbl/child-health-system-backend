@@ -2,6 +2,7 @@ package com.chms.child_health_system.mapper;
 
 import com.chms.child_health_system.entity.User;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
@@ -17,5 +18,9 @@ public interface UserMapper {
 
     int deleteById(Integer id);
 
-    User selectByUsernameAndPassword(String username, String password); // Login method
+    User selectByUsername(String username);
+
+    Integer existsByUsername(String username);
+
+    int updatePasswordById(@Param("id") Integer id, @Param("password") String password);
 }

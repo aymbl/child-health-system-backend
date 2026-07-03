@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.chms.child_health_system.mapper.FeedbackMapper">
+
+    <resultMap id="FeedbackResultMap" type="com.chms.child_health_system.entity.Feedback">
+        <id property="id" column="id"/>
+        <result property="type" column="type"/>
+        <result property="userId" column="user_id"/>
+        <result property="targetDoctorId" column="target_doctor_id"/>
+        <result property="title" column="title"/>
+        <result property="content" column="content"/>
+        <result property="status" column="status"/>
+        <result property="replyContent" column="reply_content"/>
+        <result property="replyAdminId" column="reply_admin_id"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <resultMap id="FeedbackVOResultMap" type="com.chms.child_health_system.entity.FeedbackVO">
+        <id property="id" column="id"/>
+        <result property="type" column="type"/>
+        <result property="userId" column="user_id"/>
+        <result property="userName" column="user_name"/>
+        <result property="targetDoctorId" column="target_doctor_id"/>
+        <result property="targetDoctorName" column="target_doctor_name"/>
+        <result property="title" column="title"/>
+        <result property="content" column="content"/>
+        <result property="status" column="status"/>
+        <result property="replyContent" column="reply_content"/>
+        <result property="replyAdminId" column="reply_admin_id"/>
+        <result property="replyAdminName" column="reply_admin_name"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <sql id="FeedbackVOSelect">
+        SELECT
+            f.id,
+            f.type,
+            f.user_id,
+            u.real_name AS user_name,
+            f.target_doctor_id,
+            d.real_name AS target_doctor_name,
+            f.title,
+            f.content,
+            f.status,
+            f.reply_content,
+            f.reply_admin_id,
+            a.real_name AS reply_admin_name,
+            f.created_at,
+            f.updated_at
+        FROM feedback f
+        LEFT JOIN users u ON f.user_id = u.id
+        LEFT JOIN users d ON f.target_doctor_id = d.id
+        LEFT JOIN users a ON f.reply_admin_id = a.id
+    </sql>
+
+    <insert id="insert" parameterType="com.chms.child_health_system.entity.Feedback" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO feedback
+        (type, user_id, target_doctor_id, title, content, status, reply_content, reply_admin_id)
+        VALUES
+        (#{type}, #{userId}, #{targetDoctorId}, #{title}, #{content}, #{status}, #{replyContent}, #{replyAdminId})
+    </insert>
+
+    <select id="findById" resultMap="FeedbackResultMap">
+        SELECT
+            id,
+            type,
+            user_id,
+            target_doctor_id,
+            title,
+            content,
+            status,
+            reply_content,
+            reply_admin_id,
+            created_at,
+            updated_at
+        FROM feedback
+        WHERE id = #{id}
+    </select>
+
+    <select id="findDetailById" resultMap="FeedbackVOResultMap">
+        <include refid="FeedbackVOSelect"/>
+        WHERE f.id = #{id}
+    </select>
+
+    <select id="findByUserId" resultMap="FeedbackVOResultMap">
+        <include refid="FeedbackVOSelect"/>
+        WHERE f.user_id = #{userId}
+        ORDER BY f.created_at DESC
+    </select>
+
+    <select id="findByDoctorId" resultMap="FeedbackVOResultMap">
+        <include refid="FeedbackVOSelect"/>
+        WHERE f.type = 'doctor'
+          AND f.target_doctor_id = #{doctorId}
+        ORDER BY f.created_at DESC
+    </select>
+
+    <select id="findAll" resultMap="FeedbackVOResultMap">
+        <include refid="FeedbackVOSelect"/>
+        <where>
+            <if test="type != null and type != ''">
+                AND f.type = #{type}
+            </if>
+            <if test="status != null and status != ''">
+                AND f.status = #{status}
+            </if>
+        </where>
+        ORDER BY f.created_at DESC
+    </select>
+
+    <update id="updateStatus">
+        UPDATE feedback
+        SET status = #{status},
+            updated_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateReply">
+        UPDATE feedback
+        SET reply_content = #{replyContent},
+            reply_admin_id = #{replyAdminId},
+            status = #{status},
+            updated_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+</mapper>

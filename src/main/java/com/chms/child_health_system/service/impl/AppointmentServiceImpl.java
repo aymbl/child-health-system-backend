@@ -1,5 +1,6 @@
 package com.chms.child_health_system.service.impl;
 
+import com.chms.child_health_system.common.RedisCacheService;
 import com.chms.child_health_system.entity.Appointment;
 import com.chms.child_health_system.entity.AppointmentVO;
 import com.chms.child_health_system.mapper.AppointmentMapper;
@@ -11,18 +12,24 @@ import java.util.List;
 @Service
 public class AppointmentServiceImpl implements AppointmentService {
 
-    private final AppointmentMapper appointmentMapper;
+    private static final String STATUS_PENDING = "待确认";
 
-    public AppointmentServiceImpl(AppointmentMapper appointmentMapper) {
+    private final AppointmentMapper appointmentMapper;
+    private final RedisCacheService redisCacheService;
+
+    public AppointmentServiceImpl(AppointmentMapper appointmentMapper, RedisCacheService redisCacheService) {
         this.appointmentMapper = appointmentMapper;
+        this.redisCacheService = redisCacheService;
     }
 
     @Override
     public int addAppointment(Appointment appointment) {
         if (appointment.getStatus() == null || appointment.getStatus().trim().isEmpty()) {
-            appointment.setStatus("待确认");
+            appointment.setStatus(STATUS_PENDING);
         }
-        return appointmentMapper.insert(appointment);
+        int rows = appointmentMapper.insert(appointment);
+        evictIfChanged(rows);
+        return rows;
     }
 
     @Override
@@ -42,7 +49,9 @@ public class AppointmentServiceImpl implements AppointmentService {
 
     @Override
     public int updateAppointment(Appointment appointment) {
-        return appointmentMapper.update(appointment);
+        int rows = appointmentMapper.update(appointment);
+        evictIfChanged(rows);
+        return rows;
     }
 
     @Override
@@ -52,11 +61,30 @@ public class AppointmentServiceImpl implements AppointmentService {
 
     @Override
     public int updateStatus(Integer id, String status) {
-        return appointmentMapper.updateStatus(id, status);
+        int rows = appointmentMapper.updateStatus(id, status);
+        evictIfChanged(rows);
+        return rows;
     }
 
     @Override
     public int deleteById(Integer id) {
-        return appointmentMapper.deleteById(id);
+        int rows = appointmentMapper.deleteById(id);
+        evictIfChanged(rows);
+        return rows;
+    }
+
+    @Override
+    public int applyAppointment(Appointment appointment) {
+        // 家长提交的预约申请统一进入待确认状态，后续由负责医生处理。
+        appointment.setStatus(STATUS_PENDING);
+        int rows = appointmentMapper.insert(appointment);
+        evictIfChanged(rows);
+        return rows;
+    }
+
+    private void evictIfChanged(int rows) {
+        if (rows > 0) {
+            redisCacheService.evictHomeCache();
+        }
     }
 }

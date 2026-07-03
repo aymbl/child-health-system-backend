@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.chms.child_health_system.mapper.QuestionnaireSubmissionMapper">
+
+    <resultMap id="QuestionnaireSubmissionResultMap" type="com.chms.child_health_system.entity.QuestionnaireSubmission">
+        <id property="id" column="id"/>
+        <result property="templateId" column="template_id"/>
+        <result property="childId" column="child_id"/>
+        <result property="parentId" column="parent_id"/>
+        <result property="doctorId" column="doctor_id"/>
+        <result property="answersJson" column="answers_json"/>
+        <result property="summary" column="summary"/>
+        <result property="submittedAt" column="submitted_at"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <resultMap id="QuestionnaireSubmissionVOResultMap" type="com.chms.child_health_system.entity.QuestionnaireSubmissionVO">
+        <id property="id" column="id"/>
+        <result property="templateId" column="template_id"/>
+        <result property="templateName" column="template_name"/>
+        <result property="childId" column="child_id"/>
+        <result property="childName" column="child_name"/>
+        <result property="parentId" column="parent_id"/>
+        <result property="parentName" column="parent_name"/>
+        <result property="doctorId" column="doctor_id"/>
+        <result property="doctorName" column="doctor_name"/>
+        <result property="answersJson" column="answers_json"/>
+        <result property="summary" column="summary"/>
+        <result property="submittedAt" column="submitted_at"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <sql id="QuestionnaireSubmissionVOSelect">
+        SELECT
+            qs.id,
+            qs.template_id,
+            qt.name AS template_name,
+            qs.child_id,
+            c.name AS child_name,
+            qs.parent_id,
+            p.real_name AS parent_name,
+            qs.doctor_id,
+            d.real_name AS doctor_name,
+            qs.answers_json,
+            qs.summary,
+            qs.submitted_at,
+            qs.created_at,
+            qs.updated_at
+        FROM questionnaire_submission qs
+        LEFT JOIN questionnaire_template qt ON qs.template_id = qt.id
+        LEFT JOIN children c ON qs.child_id = c.id
+        LEFT JOIN users p ON qs.parent_id = p.id
+        LEFT JOIN users d ON qs.doctor_id = d.id
+    </sql>
+
+    <insert id="insert" parameterType="com.chms.child_health_system.entity.QuestionnaireSubmission" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO questionnaire_submission
+        (template_id, child_id, parent_id, doctor_id, answers_json, summary, submitted_at)
+        VALUES
+        (#{templateId}, #{childId}, #{parentId}, #{doctorId}, #{answersJson}, #{summary}, #{submittedAt})
+    </insert>
+
+    <select id="findById" resultMap="QuestionnaireSubmissionResultMap">
+        SELECT id, template_id, child_id, parent_id, doctor_id, answers_json, summary, submitted_at, created_at, updated_at
+        FROM questionnaire_submission
+        WHERE id = #{id}
+    </select>
+
+    <select id="findDetailById" resultMap="QuestionnaireSubmissionVOResultMap">
+        <include refid="QuestionnaireSubmissionVOSelect"/>
+        WHERE qs.id = #{id}
+    </select>
+
+    <select id="findByParentId" resultMap="QuestionnaireSubmissionVOResultMap">
+        <include refid="QuestionnaireSubmissionVOSelect"/>
+        WHERE qs.parent_id = #{parentId}
+        ORDER BY qs.submitted_at DESC, qs.id DESC
+    </select>
+
+    <select id="findByDoctorId" resultMap="QuestionnaireSubmissionVOResultMap">
+        <include refid="QuestionnaireSubmissionVOSelect"/>
+        WHERE qs.doctor_id = #{doctorId}
+        ORDER BY qs.submitted_at DESC, qs.id DESC
+    </select>
+
+    <select id="findLatestDoctorIdByChildId" resultType="java.lang.Integer">
+        SELECT t.doctor_id
+        FROM (
+            SELECT doctor_id, appointment_time AS ref_time
+            FROM appointments
+            WHERE child_id = #{childId}
+              AND doctor_id IS NOT NULL
+            UNION ALL
+            SELECT doctor_id, check_date AS ref_time
+            FROM check_record
+            WHERE child_id = #{childId}
+              AND doctor_id IS NOT NULL
+        ) t
+        ORDER BY t.ref_time DESC
+        LIMIT 1
+    </select>
+
+</mapper>

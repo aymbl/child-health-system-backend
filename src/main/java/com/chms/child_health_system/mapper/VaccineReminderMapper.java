@@ -16,6 +16,8 @@ public interface VaccineReminderMapper {
 
     List<VaccineReminder> selectByParentId(@Param("parentId") Integer parentId);
 
+    List<VaccineReminder> selectByDoctorId(@Param("doctorId") Integer doctorId);
+
     VaccineReminder selectById(@Param("id") Integer id);
 
     int insert(VaccineReminder vaccineReminder);
@@ -26,7 +28,6 @@ public interface VaccineReminderMapper {
 
     int updateExpiredStatus();
 
-    // 接种记录联动：把对应提醒改为已接种
     int completeByChildIdAndVaccineName(@Param("childId") Integer childId,
                                         @Param("vaccineName") String vaccineName,
                                         @Param("vaccinatedDate") Date vaccinatedDate);

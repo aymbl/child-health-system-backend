@@ -1,5 +1,6 @@
 package com.chms.child_health_system.controller;
 
+import com.chms.child_health_system.common.AuthUtil;
 import com.chms.child_health_system.common.Result;
 import com.chms.child_health_system.entity.Notice;
 import com.chms.child_health_system.entity.NoticeVO;
@@ -21,6 +22,9 @@ public class NoticeController {
 
     @PostMapping
     public Result addNotice(@RequestBody Notice notice) {
+        if (!AuthUtil.isAdmin()) {
+            return Result.error("无权访问");
+        }
         if (notice.getPublisherId() == null) {
             notice.setPublisherId(1);
         }
@@ -52,6 +56,9 @@ public class NoticeController {
 
     @PutMapping
     public Result updateNotice(@RequestBody Notice notice) {
+        if (!AuthUtil.isAdmin()) {
+            return Result.error("无权访问");
+        }
         if (notice.getCategory() == null || notice.getCategory().trim().isEmpty()) {
             notice.setCategory("系统通知");
         }
@@ -65,12 +72,18 @@ public class NoticeController {
 
     @PutMapping("/{id}/status")
     public Result updateStatus(@PathVariable Integer id, @RequestParam Integer status) {
+        if (!AuthUtil.isAdmin()) {
+            return Result.error("无权访问");
+        }
         int rows = noticeService.updateStatus(id, status);
         return rows > 0 ? Result.success("状态修改成功") : Result.error("状态修改失败");
     }
 
     @DeleteMapping("/{id}")
     public Result deleteNotice(@PathVariable Integer id) {
+        if (!AuthUtil.isAdmin()) {
+            return Result.error("无权访问");
+        }
         int rows = noticeService.deleteById(id);
         return rows > 0 ? Result.success("删除成功") : Result.error("删除失败");
     }

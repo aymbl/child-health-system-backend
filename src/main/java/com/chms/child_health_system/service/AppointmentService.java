@@ -1,9 +1,9 @@
 package com.chms.child_health_system.service;
 
+import java.util.List;
+
 import com.chms.child_health_system.entity.Appointment;
 import com.chms.child_health_system.entity.AppointmentVO;
-
-import java.util.List;
 
 public interface AppointmentService {
 
@@ -22,4 +22,6 @@ public interface AppointmentService {
     int updateStatus(Integer id, String status);
 
     int deleteById(Integer id);
+
+    int applyAppointment(Appointment appointment);
 }

@@ -8,6 +8,7 @@
     <resultMap id="VaccineReminderResultMap" type="com.chms.child_health_system.entity.VaccineReminder">
         <id property="id" column="id"/>
         <result property="childId" column="child_id"/>
+        <result property="doctorId" column="doctor_id"/>
         <result property="vaccineName" column="vaccine_name"/>
         <result property="scheduledDate" column="scheduled_date"/>
         <result property="reminderDate" column="reminder_date"/>
@@ -17,25 +18,33 @@
         <result property="createdAt" column="created_at"/>
         <result property="updatedAt" column="updated_at"/>
         <result property="childName" column="child_name"/>
+        <result property="doctorName" column="doctor_name"/>
         <result property="parentId" column="parent_id"/>
     </resultMap>
 
-    <select id="selectList" resultMap="VaccineReminderResultMap">
+    <sql id="BaseSelect">
         SELECT
-        vr.id,
-        vr.child_id,
-        vr.vaccine_name,
-        vr.scheduled_date,
-        vr.reminder_date,
-        vr.status,
-        vr.vaccinated_date,
-        vr.remark,
-        vr.created_at,
-        vr.updated_at,
-        c.name AS child_name,
-        c.parent_id
+            vr.id,
+            vr.child_id,
+            vr.doctor_id,
+            vr.vaccine_name,
+            vr.scheduled_date,
+            vr.reminder_date,
+            vr.status,
+            vr.vaccinated_date,
+            vr.remark,
+            vr.created_at,
+            vr.updated_at,
+            c.name AS child_name,
+            c.parent_id,
+            d.real_name AS doctor_name
         FROM vaccine_reminder vr
         LEFT JOIN children c ON vr.child_id = c.id
+        LEFT JOIN users d ON vr.doctor_id = d.id
+    </sql>
+
+    <select id="selectList" resultMap="VaccineReminderResultMap">
+        <include refid="BaseSelect"/>
         WHERE 1 = 1
         <if test="childName != null and childName != ''">
             AND c.name LIKE CONCAT('%', #{childName}, '%')
@@ -50,55 +59,46 @@
     </select>
 
     <select id="selectByParentId" resultMap="VaccineReminderResultMap">
-        SELECT
-            vr.id,
-            vr.child_id,
-            vr.vaccine_name,
-            vr.scheduled_date,
-            vr.reminder_date,
-            vr.status,
-            vr.vaccinated_date,
-            vr.remark,
-            vr.created_at,
-            vr.updated_at,
-            c.name AS child_name,
-            c.parent_id
-        FROM vaccine_reminder vr
-                 LEFT JOIN children c ON vr.child_id = c.id
+        <include refid="BaseSelect"/>
         WHERE c.parent_id = #{parentId}
         ORDER BY
             CASE
-                WHEN vr.status = '待接种' THEN 1
-                WHEN vr.status = '已过期' THEN 2
-                WHEN vr.status = '已接种' THEN 3
-                ELSE 4
-                END,
+                WHEN vr.status = '待确认' THEN 1
+                WHEN vr.status = '已确认' THEN 2
+                WHEN vr.status = '已过期' THEN 3
+                WHEN vr.status = '已接种' THEN 4
+                WHEN vr.status = '已拒绝' THEN 5
+                ELSE 6
+            END,
+            vr.scheduled_date ASC,
+            vr.id DESC
+    </select>
+
+    <select id="selectByDoctorId" resultMap="VaccineReminderResultMap">
+        <include refid="BaseSelect"/>
+        WHERE vr.doctor_id = #{doctorId}
+        ORDER BY
+            CASE
+                WHEN vr.status = '待确认' THEN 1
+                WHEN vr.status = '已确认' THEN 2
+                WHEN vr.status = '已过期' THEN 3
+                WHEN vr.status = '已接种' THEN 4
+                WHEN vr.status = '已拒绝' THEN 5
+                ELSE 6
+            END,
             vr.scheduled_date ASC,
             vr.id DESC
     </select>
 
     <select id="selectById" resultMap="VaccineReminderResultMap">
-        SELECT
-            vr.id,
-            vr.child_id,
-            vr.vaccine_name,
-            vr.scheduled_date,
-            vr.reminder_date,
-            vr.status,
-            vr.vaccinated_date,
-            vr.remark,
-            vr.created_at,
-            vr.updated_at,
-            c.name AS child_name,
-            c.parent_id
-        FROM vaccine_reminder vr
-                 LEFT JOIN children c ON vr.child_id = c.id
+        <include refid="BaseSelect"/>
         WHERE vr.id = #{id}
     </select>
 
     <insert id="insert" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO vaccine_reminder (
             child_id,
+            doctor_id,
             vaccine_name,
             scheduled_date,
             reminder_date,
@@ -107,20 +107,22 @@
             remark
         )
         VALUES (
-                   #{childId},
-                   #{vaccineName},
-                   #{scheduledDate},
-                   #{reminderDate},
-                   #{status},
-                   #{vaccinatedDate},
-                   #{remark}
-               )
+            #{childId},
+            #{doctorId},
+            #{vaccineName},
+            #{scheduledDate},
+            #{reminderDate},
+            #{status},
+            #{vaccinatedDate},
+            #{remark}
+        )
     </insert>
 
     <update id="updateById">
         UPDATE vaccine_reminder
         SET
             child_id = #{childId},
+            doctor_id = #{doctorId},
             vaccine_name = #{vaccineName},
             scheduled_date = #{scheduledDate},
             reminder_date = #{reminderDate},
@@ -141,7 +143,7 @@
         SET
             status = '已过期',
             updated_at = NOW()
-        WHERE status = '待接种'
+        WHERE status = '已确认'
           AND scheduled_date &lt; CURDATE()
     </update>
 
@@ -153,6 +155,6 @@
             updated_at = NOW()
         WHERE child_id = #{childId}
           AND vaccine_name = #{vaccineName}
-          AND status != '已接种'
+          AND status IN ('已确认', '已过期')
     </update>
 </mapper>

@@ -1,5 +1,6 @@
 package com.chms.child_health_system.service.impl;
 
+import com.chms.child_health_system.common.RedisCacheService;
 import com.chms.child_health_system.entity.Notice;
 import com.chms.child_health_system.entity.NoticeVO;
 import com.chms.child_health_system.mapper.NoticeMapper;
@@ -12,9 +13,11 @@ import java.util.List;
 public class NoticeServiceImpl implements NoticeService {
 
     private final NoticeMapper noticeMapper;
+    private final RedisCacheService redisCacheService;
 
-    public NoticeServiceImpl(NoticeMapper noticeMapper) {
+    public NoticeServiceImpl(NoticeMapper noticeMapper, RedisCacheService redisCacheService) {
         this.noticeMapper = noticeMapper;
+        this.redisCacheService = redisCacheService;
     }
 
     @Override
@@ -28,7 +31,9 @@ public class NoticeServiceImpl implements NoticeService {
         if (notice.getIsTop() == null) {
             notice.setIsTop(0);
         }
-        return noticeMapper.insert(notice);
+        int rows = noticeMapper.insert(notice);
+        evictIfChanged(rows);
+        return rows;
     }
 
     @Override
@@ -43,16 +48,28 @@ public class NoticeServiceImpl implements NoticeService {
 
     @Override
     public int updateNotice(Notice notice) {
-        return noticeMapper.update(notice);
+        int rows = noticeMapper.update(notice);
+        evictIfChanged(rows);
+        return rows;
     }
 
     @Override
     public int updateStatus(Integer id, Integer status) {
-        return noticeMapper.updateStatus(id, status);
+        int rows = noticeMapper.updateStatus(id, status);
+        evictIfChanged(rows);
+        return rows;
     }
 
     @Override
     public int deleteById(Integer id) {
-        return noticeMapper.deleteById(id);
+        int rows = noticeMapper.deleteById(id);
+        evictIfChanged(rows);
+        return rows;
+    }
+
+    private void evictIfChanged(int rows) {
+        if (rows > 0) {
+            redisCacheService.evictHomeCache();
+        }
     }
 }

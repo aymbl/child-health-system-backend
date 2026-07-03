@@ -50,14 +50,18 @@
 
     <update id="updateById" parameterType="com.chms.child_health_system.entity.User">
         update users
-        set username = #{username},
-            password = #{password},
+        <set>
+            username = #{username},
+            <if test="password != null and password != ''">
+                password = #{password},
+            </if>
             real_name = #{realName},
             phone = #{phone},
             email = #{email},
             gender = #{gender},
             role = #{role},
             status = #{status}
+        </set>
         where id = #{id}
     </update>
 
@@ -66,7 +70,7 @@
         where id = #{id}
     </delete>
 
-    <select id="selectByUsernameAndPassword" resultType="com.chms.child_health_system.entity.User">
+    <select id="selectByUsername" resultType="com.chms.child_health_system.entity.User">
         select id,
                username,
                password,
@@ -80,8 +84,17 @@
                updated_at
         from users
         where username = #{username}
-          and password = #{password}
-            limit 1
+        limit 1
     </select>
+
+    <select id="existsByUsername" resultType="int">
+        SELECT COUNT(*) FROM users WHERE username = #{username}
+    </select>
+
+    <update id="updatePasswordById">
+        update users
+        set password = #{password}
+        where id = #{id}
+    </update>
 
 </mapper>
